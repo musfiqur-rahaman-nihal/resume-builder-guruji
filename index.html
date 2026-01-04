@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Resume Builder (A4)</title>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+    }
+    h1 { margin-top: 0; }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .panel {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 6px rgba(0,0,0,0.08);
+    }
+
+    .form-panel {
+      flex: 1 1 350px;
+    }
+
+    .resume-panel {
+      flex: 1 1 500px;
+      min-width: 350px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 13px;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    button {
+      padding: 8px 16px;
+      font-size: 14px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      background: #007bff;
+      color: #fff;
+      margin-right: 8px;
+      margin-top: 8px;
+    }
+    button.secondary {
+      background: #6c757d;
+    }
+
+    /* Resume container fixed to A4 width (210mm) */
+    #resume {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #222;
+      font-size: 13px;
+      line-height: 1.4;
+      box-shadow: 0 0 6px rgba(0,0,0,0.15);
+    }
+
+    .resume-header {
+      display: flex;
+      border-bottom: 3px solid #2f855a;
+      padding: 20px;
+      background: linear-gradient(to right, #edf2f7, #ffffff);
+    }
+
+    .resume-photo {
+      width: 110px;
+      height: 110px;
+      border-radius: 8px;
+      background: #ddd;
+      overflow: hidden;
+      margin-right: 20px;
+      flex-shrink: 0;
+    }
+
+    .resume-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .resume-main-info {
+      flex: 1;
+    }
+
+    .resume-name {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .resume-dob {
+      margin-top: 3px;
+      color: #555;
+    }
+
+    .resume-contact {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #444;
+    }
+
+    .resume-body {
+      display: grid;
+      grid-template-columns: 35% 65%;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+      color: #2f855a;
+    }
+
+    .resume-left .section {
+      margin-bottom: 16px;
+    }
+
+    .resume-right .section {
+      margin-bottom: 18px;
+    }
+
+    .edu-item {
+      margin-bottom: 8px;
+    }
+
+    .edu-item strong {
+      display: block;
+    }
+
+    ul {
+      padding-left: 18px;
+      margin: 4px 0;
+    }
+
+    .muted {
+      color: #777;
+      font-size: 12px;
+    }
+
+    .buttons-bar {
+      margin-top: 8px;
+    }
+
+    /* PRINT STYLES: A4 page, hide form and heading */
+    @page {
+      size: A4;
+      margin: 10mm;
+    } /* A4, standard margins [web:54][web:57][web:61] */
+
+    @media print {
+      body {
+        background: #ffffff;
+        margin: 0;
+        padding: 0;
+      }
+      .page > h1,
+      .form-panel,
+      .buttons-bar .secondary { /* hide builder UI and print button itself */
+        display: none !important;
+      }
+      #resume {
+        box-shadow: none;
+        margin: 0;
+        width: 190mm; /* inside margins */
+        min-height: auto;
+      }
+      .resume-body {
+        grid-template-columns: 35% 65%;
+      }
+    }
+
+    @media (max-width: 900px) {
+      #resume {
+        width: 100%;
+        min-height: auto;
+      }
+      .resume-body {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <h1>Resume Builder</h1>
+  <div class="layout">
+    <!-- INPUT FORM -->
+    <div class="panel form-panel">
+      <h2>Enter Your Details</h2>
+
+      <!-- Personal -->
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input id="name" type="text" placeholder="Your full name">
+      </div>
+
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <div style="display:flex; gap:6px;">
+          <input id="dobDay" type="number" placeholder="DD" min="1" max="31">
+          <input id="dobMonth" type="number" placeholder="MM" min="1" max="12">
+          <input id="dobYear" type="number" placeholder="YYYY">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="gmail">Gmail</label>
+        <input id="gmail" type="email" placeholder="example@gmail.com">
+      </div>
+
+      <div class="form-group">
+        <label for="mobile">Mobile Number</label>
+        <input id="mobile" type="tel" placeholder="01XXXXXXXXX">
+      </div>
+
+      <div class="form-group">
+        <label for="address">Address</label>
+        <textarea id="address" rows="2" placeholder="House, Road, Area, City"></textarea>
+      </div>
+
+      <!-- Photo -->
+      <div class="form-group">
+        <label for="photo">Profile Image</label>
+        <input id="photo" type="file" accept="image/*">
+      </div>
+
+      <!-- Objective -->
+      <div class="form-group">
+        <label for="objective">Objective</label>
+        <textarea id="objective" rows="3"
+                  placeholder="Write a brief objective about your career goals and what you want to achieve."></textarea>
+      </div>
+
+      <!-- Education -->
+      <h3>Education</h3>
+      <div class="form-group">
+        <label for="school">School (SSC)</label>
+        <input id="school" type="text" placeholder="School name">
+      </div>
+      <div class="form-group">
+        <label for="schoolGroup">School Group</label>
+        <input id="schoolGroup" type="text" placeholder="e.g. Science">
+      </div>
+      <div class="form-group">
+        <label for="sscYear">SSC Year</label>
+        <input id="sscYear" type="number" placeholder="2021">
+      </div>
+      <div class="form-group">
+        <label for="sscResult">SSC Result</label>
+        <input id="sscResult" type="text" placeholder="e.g. GPA 4.94 / 5.00">
+      </div>
+
+      <div class="form-group">
+        <label for="college">College (HSC)</label>
+        <input id="college" type="text" placeholder="College name">
+      </div>
+      <div class="form-group">
+        <label for="collegeGroup">College Group</label>
+        <input id="collegeGroup" type="text" placeholder="e.g. Science">
+      </div>
+      <div class="form-group">
+        <label for="hscYear">HSC Year</label>
+        <input id="hscYear" type="number" placeholder="2023">
+      </div>
+      <div class="form-group">
+        <label for="hscResult">HSC Result</label>
+        <input id="hscResult" type="text" placeholder="e.g. GPA 4.83 / 5.00">
+      </div>
+
+      <div class="form-group">
+        <label for="university">University</label>
+        <input id="university" type="text" placeholder="University name">
+      </div>
+      <div class="form-group">
+        <label for="department">Department</label>
+        <input id="department" type="text" placeholder="e.g. Electrical and Electronic Engineering">
+      </div>
+
+      <!-- Skills -->
+      <h3>Skills (at least 4)</h3>
+      <div class="form-group"><input id="skill1" type="text" placeholder="Skill 1"></div>
+      <div class="form-group"><input id="skill2" type="text" placeholder="Skill 2"></div>
+      <div class="form-group"><input id="skill3" type="text" placeholder="Skill 3"></div>
+      <div class="form-group"><input id="skill4" type="text" placeholder="Skill 4"></div>
+      <div class="form-group"><input id="skill5" type="text" placeholder="Skill 5 (optional)"></div>
+
+      <!-- Experience -->
+      <h3>Experience (optional)</h3>
+      <div class="form-group">
+        <textarea id="experience" rows="4"
+                  placeholder="Internships, part-time jobs, projects, voluntary work etc. Use bullet-style text."></textarea>
+      </div>
+
+      <!-- Projects -->
+      <h3>Projects / Highlights (optional)</h3>
+      <div class="form-group">
+        <textarea id="projects" rows="3"
+                  placeholder="Example: Line-following robot, portfolio website, club leadership."></textarea>
+      </div>
+
+      <div class="buttons-bar">
+        <button onclick="generateResume()">Update Preview</button>
+        <button class="secondary" onclick="printResume()">Print / Save as PDF</button>
+      </div>
+      <p class="muted">
+        Use the Print button and choose “Save as PDF” in the browser dialog to download an A4 resume. [web:59][web:63][web:66]
+      </p>
+    </div>
+
+    <!-- RESUME PREVIEW -->
+    <div class="panel resume-panel">
+      <div id="resume">
+        <div class="resume-header">
+          <div class="resume-photo">
+            <img id="resumePhoto" alt="Profile photo">
+          </div>
+          <div class="resume-main-info">
+            <div class="resume-name" id="rName">YOUR NAME</div>
+            <div class="resume-dob" id="rDob">Date of Birth: DD-MM-YYYY</div>
+            <div class="resume-contact" id="rContact">
+              Email: example@gmail.com | Mobile: 01XXXXXXXXX<br>
+              Address: Your address here
+            </div>
+          </div>
+        </div>
+
+        <div class="resume-body">
+          <!-- Left column -->
+          <div class="resume-left">
+            <div class="section">
+              <div class="section-title">Objective</div>
+              <div id="rObjective" class="muted">
+                Motivated student seeking opportunities to apply academic knowledge, develop professional skills, and contribute to impactful projects.
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-title">Education</div>
+              <div class="edu-item" id="rUniversity">
+                <strong>University</strong>
+                <span class="muted">Add your university details.</span>
+              </div>
+              <div class="edu-item" id="rCollege">
+                <strong>College (HSC)</strong>
+                <span class="muted">Add your college details.</span>
+              </div>
+              <div class="edu-item" id="rSchool">
+                <strong>School (SSC)</strong>
+                <span class="muted">Add your school details.</span>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-title">Skills</div>
+              <ul id="rSkills">
+                <li>Communication</li>
+                <li>Teamwork</li>
+                <li>Problem solving</li>
+                <li>Time management</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Right column -->
+          <div class="resume-right">
+            <div class="section">
+              <div class="section-title">Experience</div>
+              <div id="rExperience" class="muted">
+                Add internships, part-time jobs, volunteer experience, or significant responsibilities you have handled.
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-title">Projects / Highlights</div>
+              <div id="rProjects" class="muted">
+                Mention 2–3 key academic or personal projects that show your technical and leadership abilities.
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-title">Additional Info</div>
+              <div class="muted">
+                References available on request. Focused on continuous learning, online courses, and contributing to collaborative teams.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /resume -->
+    </div>
+  </div>
+</div>
+
+<script>
+  // Preview image
+  document.getElementById('photo').addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (event) {
+      document.getElementById('resumePhoto').src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function generateResume() {
+    const name = document.getElementById('name').value.trim();
+    const dd = document.getElementById('dobDay').value.trim();
+    const mm = document.getElementById('dobMonth').value.trim();
+    const yy = document.getElementById('dobYear').value.trim();
+    const gmail = document.getElementById('gmail').value.trim();
+    const mobile = document.getElementById('mobile').value.trim();
+    const address = document.getElementById('address').value.trim();
+    const objective = document.getElementById('objective').value.trim();
+
+    const school = document.getElementById('school').value.trim();
+    const schoolGroup = document.getElementById('schoolGroup').value.trim();
+    const sscYear = document.getElementById('sscYear').value.trim();
+    const sscResult = document.getElementById('sscResult').value.trim();
+
+    const college = document.getElementById('college').value.trim();
+    const collegeGroup = document.getElementById('collegeGroup').value.trim();
+    const hscYear = document.getElementById('hscYear').value.trim();
+    const hscResult = document.getElementById('hscResult').value.trim();
+
+    const university = document.getElementById('university').value.trim();
+    const department = document.getElementById('department').value.trim();
+
+    const skills = [
+      document.getElementById('skill1').value.trim(),
+      document.getElementById('skill2').value.trim(),
+      document.getElementById('skill3').value.trim(),
+      document.getElementById('skill4').value.trim(),
+      document.getElementById('skill5').value.trim()
+    ].filter(s => s !== '');
+
+    const experience = document.getElementById('experience').value.trim();
+    const projects = document.getElementById('projects').value.trim();
+
+    // Header
+    document.getElementById('rName').textContent = name || 'YOUR NAME';
+    let dobText = 'Date of Birth: ';
+    if (dd || mm || yy) {
+      dobText += (dd || 'DD') + '-' + (mm || 'MM') + '-' + (yy || 'YYYY');
+    } else {
+      dobText += 'DD-MM-YYYY';
+    }
+    document.getElementById('rDob').textContent = dobText;
+
+    let contactLine = '';
+    if (gmail) contactLine += 'Email: ' + gmail;
+    if (mobile) contactLine += (contactLine ? ' | ' : '') + 'Mobile: ' + mobile;
+    let addressLine = address ? 'Address: ' + address : '';
+    document.getElementById('rContact').innerHTML =
+      (contactLine || 'Email: example@gmail.com | Mobile: 01XXXXXXXXX') +
+      '<br>' +
+      (addressLine || 'Address: Your address here');
+
+    // Objective
+    document.getElementById('rObjective').textContent =
+      objective ||
+      'Motivated student seeking opportunities to apply academic knowledge, develop professional skills, and contribute to impactful projects.';
+
+    // Education
+    let uniHtml = '<strong>University</strong>';
+    if (university || department) {
+      uniHtml += '<div>' + (university || '') +
+        (department ? ' — Department: ' + department : '') + '</div>';
+    } else {
+      uniHtml += '<div class="muted">Add your university details.</div>';
+    }
+    document.getElementById('rUniversity').innerHTML = uniHtml;
+
+    let collegeHtml = '<strong>College (HSC)</strong>';
+    if (college || collegeGroup || hscYear || hscResult) {
+      let arr = [];
+      if (college) arr.push(college);
+      if (collegeGroup) arr.push('Group: ' + collegeGroup);
+      if (hscYear) arr.push('Year: ' + hscYear);
+      if (hscResult) arr.push('Result: ' + hscResult);
+      collegeHtml += '<div>' + arr.join(' | ') + '</div>';
+    } else {
+      collegeHtml += '<div class="muted">Add your college details.</div>';
+    }
+    document.getElementById('rCollege').innerHTML = collegeHtml;
+
+    let schoolHtml = '<strong>School (SSC)</strong>';
+    if (school || schoolGroup || sscYear || sscResult) {
+      let arr2 = [];
+      if (school) arr2.push(school);
+      if (schoolGroup) arr2.push('Group: ' + schoolGroup);
+      if (sscYear) arr2.push('Year: ' + sscYear);
+      if (sscResult) arr2.push('Result: ' + sscResult);
+      schoolHtml += '<div>' + arr2.join(' | ') + '</div>';
+    } else {
+      schoolHtml += '<div class="muted">Add your school details.</div>';
+    }
+    document.getElementById('rSchool').innerHTML = schoolHtml;
+
+    // Skills
+    const rSkills = document.getElementById('rSkills');
+    rSkills.innerHTML = '';
+    const finalSkills = skills.length ? skills : [
+      'Communication', 'Teamwork', 'Problem solving', 'Time management'
+    ];
+    finalSkills.forEach(s => {
+      const li = document.createElement('li');
+      li.textContent = s;
+      rSkills.appendChild(li);
+    });
+
+    // Experience
+    document.getElementById('rExperience').innerHTML =
+      experience
+        ? experience.replace(/\n/g, '<br>')
+        : 'Add internships, part-time jobs, volunteer experience, or significant responsibilities you have handled.';
+
+    // Projects
+    document.getElementById('rProjects').innerHTML =
+      projects
+        ? projects.replace(/\n/g, '<br>')
+        : 'Mention a few projects, such as robotics, web development, or club activities that show your practical skills.';
+  }
+
+  function printResume() {
+    generateResume(); // ensure latest data
+    window.print();   // open browser print dialog [web:63][web:66]
+  }
+</script>
+<footer style="text-align:center; font-size:12px; color:#777; margin-top:10px;">
+  Made by GURUJI with the help of Perplexity AI assistant.
+</footer>
+
+</body>
+</html>
